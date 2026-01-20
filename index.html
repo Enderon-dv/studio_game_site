@@ -2,7 +2,6 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <!-- Запрет на масштабирование (зум) на мобильных -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>ATHEON | SYSTEM_ROOT</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
@@ -17,24 +16,15 @@
         }
 
         * { 
-            margin: 0; 
-            padding: 0; 
-            box-sizing: border-box;
-            
-            /* ЗАПРЕТ ВЫДЕЛЕНИЯ ТЕКСТА */
-            -webkit-user-select: none;
-            -ms-user-select: none;
-            user-select: none;
-            
-            /* Убираем задержку тапа и зум дабл-тапом */
+            margin: 0; padding: 0; box-sizing: border-box;
+            -webkit-user-select: none; -ms-user-select: none; user-select: none;
             touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
         }
 
-        /* Разрешаем выделение только в полях ввода */
-        input, textarea {
-            -webkit-user-select: text;
-            user-select: text;
-        }
+        *:focus { outline: none; }
+        ::selection { background: var(--text-dim); color: #000; }
+        input, textarea { -webkit-user-select: text; user-select: text; }
 
         body {
             background-color: var(--bg);
@@ -44,20 +34,16 @@
             overflow-y: auto; 
         }
 
-        /* --- Эффекты (Шум) --- */
+        /* --- Эффекты --- */
         .crt-overlay {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: 
-                linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%),
-                radial-gradient(circle, rgba(0,0,0,0) 60%, rgba(0,0,0,0.9) 100%);
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%),
+                        radial-gradient(circle, rgba(0,0,0,0) 60%, rgba(0,0,0,0.9) 100%);
             background-size: 100% 3px, 100% 100%;
-            pointer-events: none;
-            z-index: 9999;
-            opacity: 0.7;
+            pointer-events: none; z-index: 9999; opacity: 0.7;
         }
 
-        /* --- КНОПКА МЕНЮ (ТЕРМИНАЛ) --- */
+        /* --- UI КНОПКА МЕНЮ --- */
         .menu-btn {
             position: fixed;
             top: 30px;
@@ -70,202 +56,158 @@
             background: rgba(5,5,5,0.8);
             padding: 5px 10px;
             border: 1px solid transparent;
+            font-family: 'Space Mono', monospace;
         }
 
-        .menu-btn:hover {
+        /* ИСПРАВЛЕНИЕ: Hover работает только если есть мышка */
+        @media (hover: hover) {
+            .menu-btn:hover {
+                color: var(--accent);
+                border-color: var(--text-dim);
+                text-shadow: 0 0 10px rgba(255,255,255,0.5);
+            }
+        }
+
+        /* Состояние, когда меню открыто (добавляется скриптом) */
+        .menu-btn.active {
             color: var(--accent);
             border-color: var(--text-dim);
             text-shadow: 0 0 10px rgba(255,255,255,0.5);
+            background: rgba(20,20,20,0.95);
         }
 
         /* --- ПОЛНОЭКРАННОЕ МЕНЮ --- */
         .nav-overlay {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(3, 3, 3, 0.98);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            z-index: 999;
-            opacity: 0;
-            pointer-events: none;
-            transition: 0.4s;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 999; opacity: 0; pointer-events: none; transition: 0.4s;
             backdrop-filter: blur(10px);
         }
 
-        .nav-overlay.open {
-            opacity: 1;
-            pointer-events: auto;
-        }
+        .nav-overlay.open { opacity: 1; pointer-events: auto; }
 
         .nav-link {
-            font-family: 'Inter', sans-serif;
-            font-size: 3rem;
-            font-weight: 800;
-            margin: 15px 0;
-            cursor: pointer;
-            color: var(--text-dim);
-            text-transform: uppercase;
-            transition: 0.3s;
+            font-family: 'Inter', sans-serif; font-size: 3rem; font-weight: 800;
+            margin: 15px 0; cursor: pointer; color: var(--text-dim);
+            text-transform: uppercase; transition: 0.3s;
         }
 
-        .nav-link:hover {
-            color: var(--accent);
-            letter-spacing: 5px;
-        }
+        .nav-link:hover { color: var(--accent); letter-spacing: 5px; }
 
-        /* --- LOGO (Fixed) --- */
-        .fixed-logo {
-            position: fixed;
-            top: 30px;
-            left: 40px;
-            font-family: 'Inter', sans-serif;
-            font-weight: 800;
-            letter-spacing: 3px;
-            z-index: 1000;
+        /* --- ПЕРЕКЛЮЧАТЕЛЬ ЯЗЫКА --- */
+        .lang-wrapper {
+            position: absolute;
+            bottom: 40px;
+            left: 50px;
+            font-family: 'Space Mono', monospace;
             font-size: 1.2rem;
-            cursor: pointer;
+            color: var(--text-dim);
+            display: flex;
+            gap: 15px;
         }
 
-        /* --- ГЛАВНАЯ СТРАНИЦА (Скролл) --- */
-        #home {
-            display: block;
-            min-height: 100vh;
-            width: 100%;
+        .lang-option {
+            cursor: pointer;
+            transition: 0.3s;
+            padding: 5px;
+            border-bottom: 2px solid transparent;
         }
+
+        .lang-option:hover { color: #aaa; }
+
+        .lang-option.active {
+            color: var(--accent);
+            text-shadow: 0 0 10px rgba(255,255,255,0.8);
+            border-bottom: 2px solid var(--accent);
+        }
+
+        /* --- LOGO --- */
+        .fixed-logo {
+            position: fixed; top: 30px; left: 40px;
+            font-family: 'Inter', sans-serif; font-weight: 800; letter-spacing: 3px;
+            z-index: 1000; font-size: 1.2rem; cursor: pointer;
+        }
+
+        /* --- ГЛАВНАЯ --- */
+        #home { display: block; min-height: 100vh; width: 100%; }
 
         .hero-screen {
-            height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            flex-direction: column;
+            height: 100vh; display: flex; justify-content: center; align-items: center; flex-direction: column;
         }
 
         .hero-title {
-            font-family: 'Inter', sans-serif;
-            font-size: 5rem;
-            font-weight: 800;
-            letter-spacing: 20px;
-            animation: glitch 3s infinite;
+            font-family: 'Inter', sans-serif; font-size: 5rem; font-weight: 800;
+            letter-spacing: 20px; animation: glitch 3s infinite;
         }
 
         .scroll-hint {
-            position: absolute;
-            bottom: 50px;
-            font-size: 0.8rem;
-            color: var(--text-dim);
-            animation: blink 2s infinite;
+            position: absolute; bottom: 50px; font-size: 0.8rem;
+            color: var(--text-dim); animation: blink 2s infinite;
         }
 
-        /* ПУСТОТА (Пространство для скролла) */
         .the-void {
-            height: 80vh; /* Пустое пространство */
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            opacity: 0.2;
-            font-size: 0.8rem;
+            height: 80vh; display: flex; align-items: center; justify-content: center;
+            opacity: 0.2; font-size: 0.8rem;
         }
 
-        /* --- СЕКРЕТНЫЙ ПОДВАЛ (PORTAL) --- */
+        /* --- ПОДВАЛ (ПОРТАЛ) --- */
         .secret-footer {
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            position: relative;
-            padding-bottom: 50px;
+            min-height: 100vh; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; position: relative; padding-bottom: 50px;
         }
 
-        /* БУКВА А (ПОРТАЛ) */
         .portal-container {
-            position: relative;
-            width: 600px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
+            position: relative; width: 600px; display: flex; flex-direction: column; align-items: center;
         }
 
         .portal-svg {
-            width: 400px;
-            height: 400px;
-            fill: none;
-            stroke: var(--text-dim);
-            stroke-width: 2;
-            filter: drop-shadow(0 0 5px rgba(255,255,255,0.1));
+            width: 400px; height: 400px; fill: none; stroke: var(--text-dim);
+            stroke-width: 2; filter: drop-shadow(0 0 5px rgba(255,255,255,0.1));
             transition: 0.5s;
         }
 
         .portal-container:hover .portal-svg {
-            stroke: var(--accent);
-            filter: drop-shadow(0 0 15px rgba(255,255,255,0.3));
+            stroke: var(--accent); filter: drop-shadow(0 0 15px rgba(255,255,255,0.3));
         }
 
-        /* ФОРМА ВНУТРИ БУКВЫ */
         .contact-form {
-            margin-top: -150px; /* Задвигаем внутрь буквы */
-            width: 300px;
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-            z-index: 10;
+            margin-top: -150px; width: 300px; display: flex; flex-direction: column; gap: 15px; z-index: 10;
         }
 
         .input-field {
-            background: rgba(0,0,0,0.8);
-            border: 1px solid var(--border);
-            color: var(--text-main);
-            padding: 10px;
-            font-family: 'Space Mono', monospace;
-            font-size: 0.8rem;
-            outline: none;
+            background: rgba(0,0,0,0.8); border: 1px solid var(--border);
+            color: var(--text-main); padding: 10px; font-family: 'Space Mono', monospace;
+            font-size: 0.8rem; outline: none;
         }
-
-        .input-field:focus {
-            border-color: var(--accent);
-        }
-
-        .input-file {
-            font-size: 0.7rem;
-            color: var(--text-dim);
-        }
+        .input-field:focus { border-color: var(--accent); }
 
         .submit-btn {
-            background: var(--text-dim);
-            color: #000;
-            border: none;
-            padding: 10px;
-            cursor: pointer;
-            font-weight: bold;
-            text-transform: uppercase;
+            background: var(--text-dim); color: #000; border: none; padding: 10px;
+            cursor: pointer; font-weight: bold; text-transform: uppercase;
         }
-
         .submit-btn:hover { background: var(--accent); }
 
-        /* --- ОСТАЛЬНЫЕ СТРАНИЦЫ (Вкладки) --- */
+        /* --- СТРАНИЦЫ --- */
         .page-content {
-            display: none;
-            padding: 100px 50px;
-            max-width: 1000px;
-            margin: 0 auto;
-            min-height: 100vh;
+            display: none; padding: 100px 50px; max-width: 1000px; margin: 0 auto; min-height: 100vh;
         }
-        
         .page-content.active { display: block; }
 
-        /* Стиль для сеток и заглушек */
         h2 { border-bottom: 1px solid var(--border); margin-bottom: 30px; color: var(--accent); }
         .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
         .card { border: 1px solid var(--border); padding: 20px; background: rgba(255,255,255,0.02); }
         .cryptic-text { color: var(--text-dim); font-size: 0.8rem; word-break: break-all; margin-top: 10px; }
         
-        /* Стили для команды */
-        .team-member { display: flex; align-items: center; border: 1px solid var(--border); padding: 20px; gap: 20px; margin-bottom: 20px; transition: 0.3s;}
+        .team-member {
+            display: flex; align-items: center; border: 1px solid var(--border);
+            padding: 20px; gap: 20px; margin-bottom: 20px; transition: 0.3s;
+        }
         .team-member:hover { border-color: var(--accent); background: rgba(255,255,255,0.03); }
-        .avatar { width: 60px; height: 60px; background: #111; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: #333;}
+        .avatar {
+            width: 60px; height: 60px; background: #111; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: #333;
+        }
         .role-list { font-size: 0.7rem; color: var(--text-dim); margin-top: 5px; letter-spacing: 1px; }
 
         @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
@@ -275,6 +217,7 @@
             .portal-svg { width: 300px; height: 300px; }
             .nav-link { font-size: 2rem; }
             .team-member { flex-direction: column; text-align: center; }
+            .lang-wrapper { bottom: 30px; left: 30px; font-size: 1.5rem; }
         }
     </style>
 </head>
@@ -282,41 +225,42 @@
 
     <div class="crt-overlay"></div>
 
-    <!-- ФИКСИРОВАННЫЕ ЭЛЕМЕНТЫ -->
     <div class="fixed-logo" onclick="showPage('home')">ATHEON</div>
     
-    <!-- Кнопка "Терминал" -->
-    <div class="menu-btn" onclick="toggleMenu()">[ >_ ]</div>
+    <!-- Добавлен ID для кнопки, чтобы управлять ею из скрипта -->
+    <div id="mainMenuBtn" class="menu-btn" onclick="toggleMenu()">[ >_ ]</div>
 
-    <!-- МЕНЮ (НА ВЕСЬ ЭКРАН) -->
+    <!-- МЕНЮ -->
     <div class="nav-overlay" id="navOverlay">
-        <div class="nav-link" onclick="showPage('home')">HOME</div>
-        <div class="nav-link" onclick="showPage('projects')">PROJECTS</div>
-        <div class="nav-link" onclick="showPage('studio')">STUDIO</div>
-        <div class="nav-link" onclick="showPage('team')">TEAM</div>
-        <div class="nav-link" onclick="toggleMenu()">[ CLOSE ]</div>
+        <div class="nav-link" onclick="showPage('home')" data-lang="nav_home">HOME</div>
+        <div class="nav-link" onclick="showPage('projects')" data-lang="nav_projects">PROJECTS</div>
+        <div class="nav-link" onclick="showPage('studio')" data-lang="nav_studio">STUDIO</div>
+        <div class="nav-link" onclick="showPage('team')" data-lang="nav_team">TEAM</div>
+        <div class="nav-link" onclick="toggleMenu()" data-lang="nav_close">[ CLOSE ]</div>
+
+        <div class="lang-wrapper">
+            <div id="lang-btn-ru" class="lang-option" onclick="setLanguage('ru')">RU</div>
+            <div style="opacity: 0.3;">/</div>
+            <div id="lang-btn-en" class="lang-option" onclick="setLanguage('en')">EN</div>
+        </div>
     </div>
 
-    <!-- === ГЛАВНАЯ (SCROLLABLE) === -->
+    <!-- === ГЛАВНАЯ === -->
     <div id="home">
-        <!-- Экран 1: Приветствие -->
         <div class="hero-screen">
             <div class="hero-title">ATHEON</div>
-            <div style="margin-top: 20px; color: #555;">SYSTEM_ONLINE</div>
-            <div class="scroll-hint">▼ DESCEND_INTO_VOID ▼</div>
+            <div style="margin-top: 20px; color: #555;" data-lang="hero_status">SYSTEM_ONLINE</div>
+            <div class="scroll-hint" data-lang="hero_scroll">▼ DESCEND_INTO_VOID ▼</div>
         </div>
 
-        <!-- Пустота (Коридор) -->
-        <div class="the-void">
+        <div class="the-void" data-lang="void_text">
             Keep scrolling...
         </div>
 
-        <!-- Экран 2: Секретный подвал -->
         <div class="secret-footer">
-            <div style="margin-bottom: 20px; color: #333;">// DIRECT_UPLINK</div>
+            <div style="margin-bottom: 20px; color: #333;" data-lang="footer_uplink">// DIRECT_UPLINK</div>
             
             <div class="portal-container">
-                <!-- SVG Буква А с разорванной перекладиной -->
                 <svg class="portal-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
                     <line x1="50" y1="10" x2="10" y2="90" vector-effect="non-scaling-stroke" />
                     <line x1="50" y1="10" x2="90" y2="90" vector-effect="non-scaling-stroke" />
@@ -324,49 +268,38 @@
                     <line x1="58" y1="55" x2="70" y2="55" vector-effect="non-scaling-stroke" />
                 </svg>
 
-                <!-- 
-                    Вставлена ссылка на Formspree
-                -->
-                <form class="contact-form" action="https://formspree.io/f/xaqqyayg" method="POST" enctype="multipart/form-data">
-                    <input type="email" name="email" class="input-field" placeholder="YOUR_EMAIL" required>
-                    
-                    <textarea name="message" class="input-field" rows="4" placeholder="TRANSMISSION_TEXT..." required></textarea>
-                    
-                    <div style="border: 1px dashed #333; padding: 10px;">
-                        <input type="file" name="attachment" class="input-file">
-                    </div>
-
-                    <button type="submit" class="submit-btn">UPLOAD_DATA</button>
+                <form class="contact-form" action="https://formspree.io/f/xaqqyayg" method="POST">
+                    <input type="email" name="email" class="input-field" placeholder="YOUR_EMAIL" data-lang-ph="ph_email" required>
+                    <textarea name="message" class="input-field" rows="4" placeholder="TRANSMISSION_TEXT..." data-lang-ph="ph_msg" required></textarea>
+                    <button type="submit" class="submit-btn" data-lang="btn_send">UPLOAD_DATA</button>
                 </form>
             </div>
         </div>
     </div>
 
-    <!-- === ОСТАЛЬНЫЕ СТРАНИЦЫ === -->
-    
     <!-- PROJECTS -->
     <div id="projects" class="page-content">
-        <h2>> DECRYPTED_FILES</h2>
+        <h2 data-lang="proj_title">> DECRYPTED_FILES</h2>
         <div class="grid">
             <div class="card">
-                <h3>PROJECT_01</h3>
-                <div class="cryptic-text">0x4A1F [REDACTED] Unity_Kernel_Panic...</div>
+                <h3 data-lang="p1_title">ЗАТО-42</h3>
+                <div class="cryptic-text" data-lang="p1_desc">ACCESS_RESTRICTED // CLOSED_CITY_PROTOCOL</div>
             </div>
             <div class="card">
-                <h3>PROJECT_02</h3>
-                <div class="cryptic-text">Liminal_Space_Generator CORRUPT_DUMP...</div>
+                <h3 data-lang="p2_title">Застенки: 1 уровень</h3>
+                <div class="cryptic-text" data-lang="p2_desc">LIMINAL_CONTAINMENT // DEPTH_01_INIT</div>
             </div>
             <div class="card">
-                <h3>[ UNKNOWN ]</h3>
-                <div class="cryptic-text">ACCESS_DENIED #############</div>
+                <h3 data-lang="p3_title">Вырасти казино онлайн</h3>
+                <div class="cryptic-text" data-lang="p3_desc">ECONOMIC_SIMULATION // RNG_MANIPULATION</div>
             </div>
         </div>
     </div>
 
     <!-- STUDIO -->
     <div id="studio" class="page-content">
-        <h2>> MANIFESTO_LOG</h2>
-        <div class="cryptic-text" style="font-size: 1rem;">
+        <h2 data-lang="studio_title">> MANIFESTO_LOG</h2>
+        <div class="cryptic-text" style="font-size: 1rem;" data-lang="studio_text">
             LOADING UNITY ASSETS... OK.<br>
             GENERATING INFINITE CORRIDORS... OK.<br>
             <br>
@@ -375,37 +308,148 @@
         </div>
     </div>
 
-    <!-- TEAM (ОБНОВЛЕНО) -->
+    <!-- TEAM -->
     <div id="team" class="page-content">
-        <h2>> UNIT_DATABASE</h2>
+        <h2 data-lang="team_title">> UNIT_DATABASE</h2>
         
-        <!-- Andrey -->
         <div class="team-member">
             <div class="avatar">A</div>
             <div>
-                <h3>ANDREY SAVCHENKOV</h3>
-                <div class="role-list">
+                <h3 data-lang="member1_name">ANDREY SAVCHENKOV</h3>
+                <div class="role-list" data-lang="member1_role">
                     FOUNDER // LEAD PROGRAMMER // CREATIVE MANAGER
                 </div>
                 <div class="cryptic-text" style="margin:0;">ID: AS-01-ROOT [ACCESS_LEVEL_5]</div>
             </div>
         </div>
 
-        <!-- Egor -->
         <div class="team-member">
             <div class="avatar">E</div>
             <div>
-                <h3>EGOR ZAYCEV</h3>
-                <div class="role-list">
+                <h3 data-lang="member2_name">EGOR ZAYCEV</h3>
+                <div class="role-list" data-lang="member2_role">
                     BETA TESTER // QUALITY ASSURANCE
                 </div>
                 <div class="cryptic-text" style="margin:0;">ID: EZ-02-TEST [ACCESS_LEVEL_3]</div>
             </div>
         </div>
-
     </div>
 
     <script>
+        // === СЛОВАРЬ ПЕРЕВОДОВ ===
+        const translations = {
+            ru: {
+                nav_home: "ГЛАВНАЯ",
+                nav_projects: "ПРОЕКТЫ",
+                nav_studio: "СТУДИЯ",
+                nav_team: "КОМАНДА",
+                nav_close: "[ ЗАКРЫТЬ ]",
+                
+                hero_status: "СИСТЕМА_В_СЕТИ",
+                hero_scroll: "▼ СПУСК_В_ПУСТОТУ ▼",
+                void_text: "Листайте вниз...",
+                footer_uplink: "// ПРЯМОЕ_СОЕДИНЕНИЕ",
+                
+                ph_email: "ВАШ_EMAIL",
+                ph_msg: "ТЕКСТ_СООБЩЕНИЯ...",
+                btn_send: "ЗАГРУЗИТЬ_ДАННЫЕ",
+                
+                proj_title: "> РАСШИФРОВАННЫЕ_ФАЙЛЫ",
+                p1_title: "ЗАТО-42",
+                p1_desc: "ДОСТУП_ОГРАНИЧЕН // ПРОТОКОЛ_ЗАКРЫТОГО_ГОРОДА",
+                p2_title: "Застенки: 1 уровень",
+                p2_desc: "ЛИМИНАЛЬНОЕ_СОДЕРЖАНИЕ // ГЛУБИНА_01_СТАРТ",
+                p3_title: "Вырасти казино онлайн",
+                p3_desc: "ЭКОНОМИЧЕСКАЯ_СИМУЛЯЦИЯ // ГСЧ_МАНИПУЛЯЦИЯ",
+                
+                studio_title: "> ЖУРНАЛ_МАНИФЕСТА",
+                studio_text: "ЗАГРУЗКА UNITY ASSETS... OK.<br>ГЕНЕРАЦИЯ БЕСКОНЕЧНЫХ КОРИДОРОВ... OK.<br><br>09 F9 11 02 9D 74 E3 5B D8 41 56 C5<br>[ОШИБКА_РЕНДЕРА] ATHEON_STUDIO_CORE_DUMP",
+                
+                team_title: "> БАЗА_ДАННЫХ_ЮНИТОВ",
+                member1_name: "АНДРЕЙ САВЧЕНКОВ",
+                member1_role: "ОСНОВАТЕЛЬ // ВЕДУЩИЙ ПРОГРАММИСТ // КРЕАТИВ",
+                member2_name: "ЕГОР ЗАЙЦЕВ",
+                member2_role: "БЕТА ТЕСТЕР // КОНТРОЛЬ КАЧЕСТВА"
+            },
+            en: {
+                nav_home: "HOME",
+                nav_projects: "PROJECTS",
+                nav_studio: "STUDIO",
+                nav_team: "TEAM",
+                nav_close: "[ CLOSE ]",
+                
+                hero_status: "SYSTEM_ONLINE",
+                hero_scroll: "▼ DESCEND_INTO_VOID ▼",
+                void_text: "Keep scrolling...",
+                footer_uplink: "// DIRECT_UPLINK",
+                
+                ph_email: "YOUR_EMAIL",
+                ph_msg: "TRANSMISSION_TEXT...",
+                btn_send: "UPLOAD_DATA",
+                
+                proj_title: "> DECRYPTED_FILES",
+                p1_title: "ZATO-42",
+                p1_desc: "ACCESS_RESTRICTED // CLOSED_CITY_PROTOCOL",
+                p2_title: "The Cells: Level 1",
+                p2_desc: "LIMINAL_CONTAINMENT // DEPTH_01_INIT",
+                p3_title: "Grow Casino Online",
+                p3_desc: "ECONOMIC_SIMULATION // RNG_MANIPULATION",
+                
+                studio_title: "> MANIFESTO_LOG",
+                studio_text: "LOADING UNITY ASSETS... OK.<br>GENERATING INFINITE CORRIDORS... OK.<br><br>09 F9 11 02 9D 74 E3 5B D8 41 56 C5<br>[TEXT_RENDER_ERROR] ATHEON_STUDIO_CORE_DUMP",
+                
+                team_title: "> UNIT_DATABASE",
+                member1_name: "ANDREY SAVCHENKOV",
+                member1_role: "FOUNDER // LEAD PROGRAMMER // CREATIVE MANAGER",
+                member2_name: "EGOR ZAYCEV",
+                member2_role: "BETA TESTER // QUALITY ASSURANCE"
+            }
+        };
+
+        // === АВТОМАТИЧЕСКОЕ ОПРЕДЕЛЕНИЕ ЯЗЫКА ===
+        function getInitialLanguage() {
+            const savedLang = localStorage.getItem('atheon_lang');
+            if (savedLang) return savedLang;
+            
+            const userLang = navigator.language || navigator.userLanguage; 
+            if (userLang && userLang.toLowerCase().startsWith('ru')) return 'ru';
+            
+            return 'en';
+        }
+
+        let currentLang = getInitialLanguage();
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            localStorage.setItem('atheon_lang', lang);
+            document.documentElement.lang = lang;
+
+            document.querySelectorAll('[data-lang]').forEach(el => {
+                const key = el.getAttribute('data-lang');
+                if(translations[lang][key]) el.innerHTML = translations[lang][key];
+            });
+
+            document.querySelectorAll('[data-lang-ph]').forEach(el => {
+                const key = el.getAttribute('data-lang-ph');
+                if(translations[lang][key]) el.placeholder = translations[lang][key];
+            });
+
+            updateLangUI();
+        }
+
+        function updateLangUI() {
+            document.getElementById('lang-btn-ru').classList.remove('active');
+            document.getElementById('lang-btn-en').classList.remove('active');
+            if (currentLang === 'ru') {
+                document.getElementById('lang-btn-ru').classList.add('active');
+            } else {
+                document.getElementById('lang-btn-en').classList.add('active');
+            }
+        }
+
+        setLanguage(currentLang);
+
+        // === ЛОГИКА МЕНЮ (ИСПРАВЛЕНА) ===
         function showPage(pageId) {
             toggleMenu(false);
             window.scrollTo(0,0);
@@ -423,10 +467,14 @@
 
         function toggleMenu(forceState) {
             const overlay = document.getElementById('navOverlay');
+            const btn = document.getElementById('mainMenuBtn'); // Получаем кнопку по ID
+
             if (forceState === false) {
                 overlay.classList.remove('open');
+                btn.classList.remove('active'); // Убираем свечение
             } else {
                 overlay.classList.toggle('open');
+                btn.classList.toggle('active'); // Переключаем свечение
             }
         }
     </script>
